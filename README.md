@@ -12,6 +12,8 @@ says out loud, with random-direction and capability controls.
 
 ## Results in brief
 
+![Three panels: the probe mostly reads words; steering removes the words but not the gap; the steering loop does no better than random edits](figures/results.png)
+
 | # | Result | Key numbers |
 | --- | --- | --- |
 | 1 | The paper's numbers reproduce from its released outputs | within ~1 percentage point |
