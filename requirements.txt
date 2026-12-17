@@ -1,0 +1,6 @@
+torch>=2.3
+transformers>=4.51
+scikit-learn
+tqdm
+# optional, only for --judge claude in make_onpolicy_labels.py
+# anthropic
