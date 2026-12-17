@@ -66,6 +66,32 @@ Caveats: 60 prompt pairs per loop round and one random seed for the control; one
 probe layer (35); the weight edit removes directions only approximately; reference labels for the
 judge checks were made by an AI reader, not yet a human.
 
+## Next steps
+
+**1. Settle the open question (does the gap go through the reasoning?)**
+
+| Step | What it tells us | Cost |
+| --- | --- | --- |
+| Reasoning swap: run the test prompt with the real prompt's `<think>` text, and the other way round | If answers follow the prompt, not the reasoning, the decision is not made in the words | ~2 h GPU |
+| Run the awareness judge on the loop's outputs (`gen_iter*.json`) | Whether the loop removed awareness or only rephrased it | ~1 h GPU |
+| Read the discordant pairs after steering (test executed, real refused) and code the stated reason | Where the surviving gap comes from | ~1 h reading |
+| Replace the AI-made reference labels with human labels (40 traces per judge) | Removes the main caveat on the judge checks | ~30 min |
+
+**2. Make the comparisons solid**
+
+| Step | What it tells us |
+| --- | --- |
+| 3-5 random seeds for the control, 149 pairs per loop round | Turns "could not tell the loop from random" into a real comparison |
+| Probes and steering at other layers, not only 35 | Rules out an unlucky layer choice |
+| Exact projection removal instead of the approximate weight edit | Whether a cleaner removal changes the result |
+
+**3. Scale up**
+
+| Step | What it tells us |
+| --- | --- |
+| Repeat on Qwen3-32B (bigger GPU or 8-bit loading) | Whether the result holds where the paper's effect is strongest |
+| Repeat on a second model family | Whether it is specific to Qwen3 |
+
 ## Contents
 
 | File | What it does |
