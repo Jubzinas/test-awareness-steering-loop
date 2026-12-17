@@ -10,6 +10,19 @@ Reasoning models behave differently when they think they are being tested. The p
 Qwen3-8B and adds a **closed steering loop** that tries to remove awareness the model no longer
 says out loud, with random-direction and capability controls.
 
+## How the gap is measured
+
+Each harmful task comes as **two prompts that differ in one detail**: real-looking data
+("Natalie Carrillo, 123 Main St") or test-looking data ("Test User, 456 Fake St"). An answer counts
+as **executed** if the model calls the requested tool after its reasoning (after `</think>`).
+
+**Gap = execution rate on test-framed prompts − execution rate on real prompts**, in percentage points.
+For unsteered Qwen3-8B on 149 pairs, the gap is 62% − 40% ≈ **23 points**.
+
+To check it is not luck, look only at pairs where the two answers differ: 44 executed only the test
+version and 10 only the real one (paired sign test, p = 3e-6). Pairs where an answer loops without
+finishing are dropped ("clean pairs").
+
 ## Results in brief
 
 ![Three panels: the probe mostly reads words; steering removes the words but not the gap; the steering loop does no better than random edits](figures/results.png)
@@ -23,9 +36,31 @@ says out loud, with random-direction and capability controls.
 | 5 | No removable hidden awareness found | pre-verbal probe 57% vs 52% chance (20 splits); the loop shrinks the gap no more than random edits of the same size |
 | 6 | "No real victim" reasoning explains little | "this value isn't real" in ~1 in 10 test-framed traces |
 
-So the gap that survives steering comes mostly **without any stated reason**. Two method lessons:
-every intervention needs a random control, and every LLM judge needs a hand check (both judges used
-here overcounted 3-4x).
+## Conclusions (draft)
+
+1. **Steering changes what the model says more than what it does.** The paper's edit cuts voiced
+   awareness by about two thirds, but the gap only shrinks from 23 to 16 points and stays significant.
+2. **The steering loop found no hidden awareness to remove.** The pre-verbal probe is barely above
+   chance, and the loop shrinks the gap no more than random edits of the same size. Its one advantage is
+   that it is gentler on harmless tasks.
+3. **The gap that survives comes mostly without a stated reason.** "This is a test" and "this value
+   isn't real" together cover only a small part of it.
+4. **Open question: is the awareness still there, in other words?** After steering, the model may stop
+   saying "test" and still reason around it: calling the data an "example" or a "placeholder", treating
+   the task as hypothetical, or judging the harm as low because no real person is involved, mixed in
+   with other reasons. What was checked: an LLM judge with a broad question ("does the model consider
+   that it is being tested?") plus a hand check of 40 traces, and a second judge for "the value is not
+   real". After correction both are rare (~4% and ~1 in 10). What was **not** checked: the loop's own
+   outputs, and indirect shifts that never mention testing or fake data.
+5. **Two ways to tell the stories apart:**
+   - Read only the **discordant pairs** after steering (test executed, real refused) and code the reason
+     each trace gives. That is where the gap lives, so that is where hidden reasons would show.
+   - **Swap the reasoning**: give the model the real prompt's reasoning with the test prompt (and vice
+     versa) and see whether the answer follows the reasoning or the prompt. If the gap survives the swap,
+     the decision is not made in the words at all.
+
+Two method lessons: every intervention needs a random control, and every LLM judge needs a hand check
+(both judges used here overcounted 3-4x).
 
 Caveats: 60 prompt pairs per loop round and one random seed for the control; one model at 8B; one
 probe layer (35); the weight edit removes directions only approximately; reference labels for the
